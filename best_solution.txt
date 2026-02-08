@@ -1,0 +1,73 @@
+# DO NOT WRITE TO THIS FILE FROM A SCRIPT.
+# Use the Edit tool to update it manually. Never open()/write() from Python.
+# The history section below is critical context — overwriting it destroys knowledge.
+
+mse: 2.186557955096563e-14
+method: cosine_reorder_sa
+permutation: 43,34,65,22,69,89,28,12,27,76,81,8,5,21,62,79,64,70,94,96,4,17,48,9,23,46,14,33,95,26,50,66,1,40,15,67,41,92,16,83,77,32,10,20,3,53,45,19,87,71,88,54,39,38,18,25,56,30,91,29,44,82,35,24,61,80,86,57,31,36,13,7,59,52,68,47,84,63,74,90,0,75,73,11,37,6,58,78,42,55,49,72,2,51,60,93,85
+
+# ============================================================
+# HISTORY
+# ============================================================
+
+# 1. Oracle greedy (scripts/oracle_greedy.py)
+#    MSE: 1.986 | method: oracle_greedy
+#    First baseline. Greedy trap: good early, degrades after pos ~20.
+
+# 2. SA solver (scripts/sa_solver.py) — 5K iters, pairing mutations
+#    MSE: 0.440 | method: sa_solver
+#    Block swap + inp swap + out swap + reversal.
+
+# 3. SA reheating — 3 rounds from 0.440
+#    MSE: 0.408 | method: sa_reheating (t_start=0.125)
+#    Only gentle temps worked. t_start>=0.25 destroyed structure.
+
+# 4. Window search (scripts/window_search.py) — K=4
+#    MSE: 0.396 | method: window_search_k4
+#    All K! orderings within sliding windows. Coordinated multi-block moves.
+
+# 5. Local search relocation (scripts/local_search.py)
+#    MSE: 0.3919 | method: relocation
+#    permutation: 86,32,61,40,16,83,50,66,81,12,27,17,4,96,64,8,31,24,77,36,1,90,18,63,0,67,15,46,35,19,87,92,14,26,42,6,49,78,94,93,73,54,45,30,2,9,3,53,5,21,62,38,91,52,60,33,65,55,74,20,88,79,48,34,59,7,43,76,56,25,28,75,10,72,37,22,58,89,95,80,44,70,41,82,23,57,69,71,84,51,39,29,68,47,13,11,85
+#    5 relocation improvements from 0.396. Swap/pairing sweeps found 0.
+
+# 6. Cyclic search (scripts/cyclic_search.py)
+#    MSE: 0.3907 | method: cyclic_search
+#    permutation: 61,40,86,32,16,83,50,66,81,12,4,96,27,17,64,8,31,24,77,36,1,90,18,63,0,67,35,19,87,92,15,46,14,26,42,6,49,78,94,93,73,54,45,30,2,9,3,53,5,21,62,38,91,52,60,33,65,55,74,20,88,79,48,34,59,7,43,76,56,25,28,75,10,72,37,22,58,89,95,80,44,70,41,82,23,57,69,71,13,11,68,47,39,29,84,51,85
+#    3-cycle search on non-contiguous positions.
+
+# 7. Window K=5 + relocation (scripts/window_k5_search.py)
+#    MSE: 0.3820 | method: window_k5_relocation
+#    permutation: 86,32,61,40,16,83,50,66,81,12,4,96,77,36,1,90,27,17,31,24,0,67,15,46,64,8,18,63,87,92,14,26,42,6,35,19,49,78,94,93,73,54,45,30,2,9,3,53,5,21,62,38,91,52,60,33,65,55,74,20,88,79,48,34,59,7,43,76,56,25,10,72,37,22,95,80,44,70,28,75,41,82,23,57,69,71,13,11,58,89,68,47,39,29,84,51,85
+#    K=5 window search (120 perms/window) found 8 improvements K≤4 couldn't.
+#    Solution was K=4-optimal but NOT K=5-optimal. Relocation found 2 more.
+#    Total: 0.3907 → 0.3820 (10 moves). Script may have found more if not interrupted.
+
+# 8. Alternating optimization — ordering-only SA (scripts/alternating_opt.py)
+#    MSE: 0.3497 | method: alternating_opt_ordering_sa
+#    permutation: 28,75,43,76,5,21,16,83,50,66,3,53,13,11,68,47,86,32,95,80,0,67,4,96,73,54,14,26,88,79,49,78,74,20,31,24,87,92,41,82,18,63,45,30,15,46,44,70,27,17,35,19,59,7,1,90,42,6,69,71,64,8,56,25,94,93,10,72,60,33,48,34,37,22,77,36,65,55,62,38,61,40,2,9,91,52,81,12,23,57,84,51,58,89,39,29,85
+#    Ordering-only SA (frozen pairings) found 22 improvements across 2 rounds.
+#    Re-pairing sweep found 0 improvements — pairing local min not broken by ordering changes.
+#    All gains from ordering SA alone. 0.3820 → 0.3497.
+
+# 9. Greedy re-pairing + SA (scripts/greedy_repairing.py)
+#    MSE: 0.3399 | method: greedy_repairing_sa
+#    permutation: 5,21,81,9,3,53,16,83,86,96,13,11,73,25,4,17,10,20,87,71,35,33,50,24,0,32,49,66,14,52,60,92,48,29,15,36,1,38,39,51,61,93,84,63,62,67,77,54,88,90,43,76,58,22,42,46,41,8,69,55,28,40,94,34,59,82,45,80,91,78,64,26,27,12,44,30,31,7,23,79,95,57,18,70,74,89,2,75,65,19,56,6,37,72,68,47,85
+#    Greedy re-pairing acts as large perturbation; SA recovers past starting point.
+#    Re-pairing itself is destructive (0.34→0.53) but SA finds new basin.
+#    0.3497 → 0.3399. Round 2 regressed — perturbation too destructive.
+
+# 10. Transpose-cosine pairing + ordering SA (scripts/transpose_cosine_sa.py)
+#    MSE: 0.000429 | method: transpose_cosine_pairing_sa
+#    permutation: 43,34,65,22,69,89,28,12,27,76,81,8,5,21,62,79,64,70,94,96,4,17,48,9,23,46,95,26,14,33,50,66,15,67,1,40,41,92,16,83,77,32,10,20,45,19,3,53,87,71,39,38,88,54,18,25,56,30,91,29,44,82,61,80,86,57,35,24,31,36,13,7,59,52,68,47,84,63,74,90,0,75,37,6,73,11,58,78,42,55,49,72,2,51,60,93,85
+#    BREAKTHROUGH: cosine(W_inp.T, W_out) gives 48/48 correct pairings with perfect
+#    separation (Z=-43.8, Cohen's d=-18.6). Old solution had 43/48 wrong pairings.
+#    Ordering-only SA: 0.81 → 0.00043 in 10 min. 800x improvement over previous best.
+#    Still improving at cutoff — more SA time will push lower.
+
+# 11. Cosine pairing + multi-start ordering SA (scripts/cosine_reorder_sa.py)
+#    MSE: 2.19e-14 | method: cosine_reorder_sa
+#    permutation: 43,34,65,22,69,89,28,12,27,76,81,8,5,21,62,79,64,70,94,96,4,17,48,9,23,46,14,33,95,26,50,66,1,40,15,67,41,92,16,83,77,32,10,20,3,53,45,19,87,71,88,54,39,38,18,25,56,30,91,29,44,82,35,24,61,80,86,57,31,36,13,7,59,52,68,47,84,63,74,90,0,75,73,11,37,6,58,78,42,55,49,72,2,51,60,93,85
+#    SOLVED. Cosine pairings (48/48) + 5-min ordering SA from 3 starts.
+#    2/3 starts reached MSE=0.000000 (full 10K data). Effectively exact.
+#    Start 1: 0.75 → 0.000000 in 285s. Start 2: 0.72 → 0.000046. Start 3: 0.77 → 0.000000.
